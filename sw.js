@@ -42,7 +42,7 @@ const FILES={
   "icon-512.png": "1b93db6eceaf2d73bbf9075f9ab6f584fc762e1f3819cc8283968ddbf606fbd4",
   "icon.svg": "acce5a0a58a289402bbe35c38f8ba512c3fd47d016d31886ba7627e42a9bc7b9",
   "ideas.html": "393df01855c568220c30cb2410ce398d1e3477d27bafe589b464d1f10732ffba",
-  "index.html": "2d629e7d8024af1fa934c3473ea18eea5c831e98efeaa0ea980bd1d920f47556",
+  "index.html": "62906c015e4df8f8abbe0e575fbe89b93fe8c090f97316b597e095c30c71b488",
   "install.html": "bb035839c5c12bfe300b1db6264066ebb7d8c26fb6604b08dddff26770b7c4a8",
   "local-assistant.html": "1cd993dbf0ef0028fde3473c8100870c7dcab86b1d06ec50f8637f170d61cc66",
   "local-tts.js": "baf909d83d8618375ae06600247023932f48dc6e52a867e424990f968a5fc5cb",
