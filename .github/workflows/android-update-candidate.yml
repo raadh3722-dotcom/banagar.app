@@ -1,0 +1,112 @@
+name: Banagar signed in-app Android update candidate
+on:
+  workflow_dispatch:
+    inputs:
+      owner_approved_public_test_artifact:
+        description: 'Owner confirms public APK/model redistribution for this test artifact (not a release)'
+        type: boolean
+        default: false
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: banagar-signed-android-candidate
+  cancel-in-progress: false
+jobs:
+  signed-candidate:
+    if: github.repository == 'raadh3722-dotcom/banagar.app' && github.ref == 'refs/heads/main' && inputs.owner_approved_public_test_artifact == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Require existing permanent publisher key configuration
+        env:
+          KEYSTORE_B64: ${{ secrets.BANAGAR_APP_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.BANAGAR_APP_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.BANAGAR_APP_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.BANAGAR_APP_KEY_PASSWORD }}
+          EXPECTED_CERT: ${{ vars.BANAGAR_APP_EXPECTED_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          for v in KEYSTORE_B64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD EXPECTED_CERT; do
+            [[ -n "${!v}" ]] || { echo "::error::Existing owner-managed Android signing configuration is missing."; exit 1; }
+          done
+          expected=$(printf '%s' "$EXPECTED_CERT" | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          [[ "$expected" == '2abf90185ef04ce351cad285a6f47616e9404cb0429cbb8a80d80e0bcffd1dd2' ]] || { echo "::error::Publisher certificate does not match the installed app's trust pin."; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Verify and stage shared sources and pinned public model
+        run: |
+          bash tools/prepare_amir_runtime.sh
+          bash tools/prepare_native_shell.sh
+          node tools/test_migration.mjs
+          node tools/test_amir_bridge.mjs
+          node tools/test_live_voice_bridge.cjs
+      - name: Test and build without exposing signing material to Gradle
+        run: gradle -p android-voice --no-daemon --no-build-cache :app:testDebugUnitTest :app:assembleRelease
+      - name: Sign only the intended Android APK using permanent owner key
+        env:
+          KEYSTORE_B64: ${{ secrets.BANAGAR_APP_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.BANAGAR_APP_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.BANAGAR_APP_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.BANAGAR_APP_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          keyfile=$(mktemp "$RUNNER_TEMP/banagar-key.XXXXXXXX")
+          trap 'rm -f "$keyfile"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$keyfile"
+          unset KEYSTORE_B64
+          actual=$(keytool -exportcert -keystore "$keyfile" -alias "$KEY_ALIAS" -storepass:env STORE_PASSWORD | sha256sum | cut -d' ' -f1)
+          [[ "$actual" == '2abf90185ef04ce351cad285a6f47616e9404cb0429cbb8a80d80e0bcffd1dd2' ]] || { echo "::error::Owner key does not match the trusted certificate."; exit 1; }
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          unsigned=android-voice/app/build/outputs/apk/release/app-release-unsigned.apk
+          test -s "$unsigned"
+          mkdir -p dist/voice/stable dist/voice/metadata
+          "$tools/apksigner" sign --ks "$keyfile" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --out dist/voice/stable/Banagar-Automation-Signed-Candidate.apk "$unsigned"
+      - name: Verify package, exact version code, single pinned signer and SHA-256
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, re, subprocess
+          root = pathlib.Path('dist/voice')
+          apk = root / 'stable/Banagar-Automation-Signed-Candidate.apk'
+          manifest = json.loads(pathlib.Path('version.json').read_text())
+          version = manifest['version']
+          code = manifest['android']['versionCode']
+          package = 'ir.banagar.automation'
+          pin = '2abf90185ef04ce351cad285a6f47616e9404cb0429cbb8a80d80e0bcffd1dd2'
+          tools = pathlib.Path(os.environ['ANDROID_HOME']) / 'build-tools/35.0.0'
+          assert re.fullmatch(r'\d{1,3}\.\d{1,3}\.\d{1,3}', version)
+          assert manifest['android']['version'] == version
+          line = next(x for x in subprocess.check_output([str(tools/'aapt'), 'dump', 'badging', str(apk)], text=True).splitlines() if x.startswith('package:'))
+          assert f"name='{package}'" in line and f"versionName='{version}'" in line and f"versionCode='{code}'" in line
+          certs = subprocess.check_output([str(tools/'apksigner'), 'verify', '--print-certs', str(apk)], text=True)
+          assert re.findall(r'certificate SHA-256 digest: ([0-9a-fA-F]{64})', certs) == [pin]
+          assert 1024*1024 <= apk.stat().st_size <= 300*1024*1024
+          with apk.open('rb') as f:
+              digest = hashlib.file_digest(f, 'sha256').hexdigest()
+          record = dict(package=package, package_metadata=line, certificate_sha256=pin, sha256=digest, size=apk.stat().st_size, channel='migration-candidate', device_tested=False)
+          build = dict(schema=2, version=version, repository=os.environ['GITHUB_REPOSITORY'], commit=os.environ['GITHUB_SHA'], run_id=os.environ['GITHUB_RUN_ID'], release_signing_configured=True, release_approved=False, artifacts=[record])
+          (root/'metadata/build-manifest.json').write_text(json.dumps(build, indent=2)+'\n')
+          PY
+          python3 tools/make_android_update_manifest.py dist/voice candidate
+          cp dist/voice/metadata/build-manifest.json candidate/build-manifest.json
+      - name: Upload signed candidate only, never create a release
+        uses: actions/upload-artifact@v4
+        with:
+          name: Banagar-Android-Signed-Candidate-NOT-PUBLISHED-${{ github.run_id }}
+          path: candidate/
+          if-no-files-found: error
+          retention-days: 7
