@@ -1,0 +1,26 @@
+name: Banagar Android isolated development QA
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-debug:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Fetch pinned public voice model and stage the source
+        run: |
+          bash tools/prepare_amir_runtime.sh
+          bash tools/prepare_native_shell.sh
+      - name: Isolated debug app (no signing secrets and no publication)
+        run: gradle -p android-voice :app:testDebugUnitTest :app:assembleDebug

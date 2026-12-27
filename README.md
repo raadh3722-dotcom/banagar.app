@@ -7,7 +7,7 @@
 - ریشه: تنها منبع رابط فارسی، منو، CRM، اتاق فرمان، اسناد، PWA و دستیار هادی.
 - `android-voice/`: پل بومی اندروید، تشخیص و گفتار فارسی، اعلان‌ها و به‌روزرسانی با تأیید کاربر.
 - `desktop/`: هسته Electron ویندوز، مدیریت پشتیبان، موتور گفتار و اتصال خصوصی. نصب‌کننده خصوصی است؛ هیچ فایل EXE در این مخزن قرار نمی‌گیرد.
-- `windows-voice/`: سرویس صوتی محلی (کد منبع عمومی قبلی، نه فایل نصب خصوصی).
+- سرویس اختصاصی صوتی ویندوز در بسته خصوصی جداگانه نگهداری می‌شود و در این مخزن نیست.
 - `integrations/`: اتصال‌های هادی، جارویس، WACRM و جفت‌سازی.
 - `tools/`: ابزار ساخت و آزمون.
 - `docs/`: اسناد و تاریخچه. 
@@ -20,7 +20,7 @@
 
 برای Android با JDK 17، Gradle 8.9 و SDK 35: `bash tools/prepare_amir_runtime.sh`، `bash tools/prepare_native_shell.sh` و سپس `gradle -p android-voice :app:testDebugUnitTest :app:assembleDebug`. خروجی QA دارای شناسه بسته مستقل است و جایگزین نصب مشتری نیست.
 
-برای Windows در ماشین خصوصی: `python tools/stage_shared_web.py desktop`، سپس در `desktop/` دستورات `npm ci` و `npm start`. ساخت نصاب محلی با `npm run build:win`؛ انتشار در GitHub عمومی ممنوع است. برای نصب مدل‌ها و پل صوتی به راهنمای `windows-voice/README-FA.txt` و اسناد نسخه‌های قبلی مراجعه شود.
+برای Windows در ماشین خصوصی: `python tools/stage_shared_web.py desktop`، سپس در `desktop/` دستورات `npm ci` و `npm start`. ساخت نصاب محلی با `npm run build:win`؛ انتشار در GitHub عمومی ممنوع است. برای نصب مدل‌ها و پل صوتی از بسته خصوصی ویندوز مالک و مستندات نسخه‌های قبلی استفاده شود. آزمون سرویس خصوصی نیز در همان بسته انجام می‌شود.
 
 ## کنترل نسخه و امنیت
 
