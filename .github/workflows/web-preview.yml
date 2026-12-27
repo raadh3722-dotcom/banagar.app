@@ -1,0 +1,41 @@
+name: Banagar public web QA preview
+on:
+  workflow_dispatch:
+    inputs:
+      owner_approved_public_qa:
+        description: 'Publish an isolated web QA preview (not a production update); no real business data'
+        type: boolean
+        default: false
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: banagar-pages
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.repository == 'raadh3722-dotcom/banagar.app' && github.ref == 'refs/heads/main' && inputs.owner_approved_public_qa == true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 tools/amir_release_gate.py
+          python3 tools/stage_public_pages.py "$RUNNER_TEMP/banagar-pages"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/banagar-pages
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy public QA preview
+        id: deployment
+        uses: actions/deploy-pages@v4
