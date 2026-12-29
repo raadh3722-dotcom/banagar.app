@@ -37,3 +37,18 @@ assert(fs.readFileSync(path.join(root,'index.html'),'utf8').includes('./ink.css'
 assert(sw.includes("'./ink.css'"));
 assert(app.includes("kasbi-ai.theme.v1")&&app.includes("kasbi-ai.workspace.v1"));
 console.log('Kasbi Ink dashboard calculations, tone bounds and PWA assets: PASS');
+assert.equal(E.devicePlatform('Mozilla Android 15','Linux',5),'android');
+assert.equal(E.devicePlatform('Mozilla iPhone','iPhone',5),'ios');
+assert.equal(E.devicePlatform('Mozilla Macintosh','MacIntel',5),'ios');
+assert.equal(E.devicePlatform('Mozilla Windows','Win32',0),'windows');
+assert.equal(E.installMode('android','android',true,false),'prompt');
+assert.equal(E.installMode('android','android',false,false),'manual');
+assert.equal(E.installMode('ios','ios',true,false),'manual');
+assert.equal(E.installMode('windows','android',true,false),'other');
+assert.equal(E.installMode('windows','windows',false,true),'installed');
+assert.equal(E.installMode('android','windows',false,true),'other');
+assert(fs.readFileSync(path.join(root,'index.html'),'utf8').includes('./soft.css'));
+assert(sw.includes("'./soft.css'")&&sw.includes("'./Kasbi-AI.url'"));
+assert(fs.readFileSync(path.join(root,'Kasbi-AI.url'),'utf8').includes('https://kasbi-ai.springbolt128.chatgpt.site/?install=windows'));
+assert(app.includes("kasbi-ai.buttons.v1")&&app.includes('function installPage()'));
+console.log('Kasbi themes and device-aware installer mode, asset paths, shortcut: PASS');

@@ -42,5 +42,7 @@ function validateState(x,{allowEmpty=false}={}) {
 function extendState(x){const y=clone(x);y.comments=y.comments||[];y.actions=y.actions||[];y.docs=y.docs||[];y.launch=y.launch||{channels:{},copy:'',url:''};return y}
 function normalizeTone(v){const n=Number(v);return Number.isFinite(n)?Math.round(Math.max(0,Math.min(100,n))):78}
 function dashboard(s){const flows=s.flows||[],roles=s.roles||[],actions=s.actions||[];const allSteps=flows.reduce((n,f)=>n+f.steps.length,0),doneSteps=flows.reduce((n,f)=>n+Math.min(f.steps.length,Math.max(0,f.done)),0),assigned=roles.filter(r=>r.assignee.trim()).length;return {flows:flows.length,active:flows.filter(f=>f.active&&f.done<f.steps.length).length,completed:flows.filter(f=>f.done===f.steps.length).length,roles:roles.length,assigned,unassigned:roles.length-assigned,actions:actions.length,openActions:actions.filter(a=>!a.done).length,allSteps,doneSteps,percent:allSteps?Math.round(doneSteps/allSteps*100):0}}
-return {dashboard,normalizeTone,catalogs,plans,uid,roles,flows,compare,initial,useCredit,charge,contrastText,validateState,extendState,clone,safeImage,safeAudio};
+function devicePlatform(ua='',platform='',touch=0){return /Android/i.test(ua)?'android':(/iPhone|iPad|iPod/i.test(ua)||(/Mac/i.test(platform)&&Number(touch)>1))?'ios':'windows'}
+function installMode(selected,current,hasPrompt,installed){if(selected!==current)return 'other';if(installed)return 'installed';return hasPrompt&&selected!=='ios'?'prompt':'manual'}
+return {devicePlatform,installMode,dashboard,normalizeTone,catalogs,plans,uid,roles,flows,compare,initial,useCredit,charge,contrastText,validateState,extendState,clone,safeImage,safeAudio};
 });
