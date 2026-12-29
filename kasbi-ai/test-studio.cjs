@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=fs.existsSync(path.join(__dirname,'dist','studio.js'))?path.join(__dirname,'dist'):__dirname;
 const S=require(path.join(root,'studio.js'));
-assert.equal(S.families.length,3);assert.equal(S.themes.length,14);assert.equal(new Set(S.themes.map(t=>t.id)).size,14);
-assert.deepEqual(S.families.map(f=>S.themes.filter(t=>t.family===f.id).length),[5,5,4]);
+assert.equal(S.families.length,3);assert.equal(S.themes.length,15);assert.equal(new Set(S.themes.map(t=>t.id)).size,15);
+assert.deepEqual(S.families.map(f=>S.themes.filter(t=>t.family===f.id).length),[5,5,5]);
 assert.equal(S.docks.length,7);assert.equal(S.motions.length,4);assert.equal(S.roles.length,3);
 for(const t of S.themes){
  const pref=S.preset(t.id);assert(S.validateBundle(S.bundle(t.id,t.button,pref)));
@@ -22,4 +22,4 @@ for(const d of S.docks)assert(css.includes('data-dock='+d.id)||d.id==='pill',d.i
 assert(css.includes('prefers-reduced-motion'));assert(css.includes('data-eco=true'));
 assert(app.includes('kasbi-ai.studio.v1'));assert(app.includes('kasbi-ai.workspace-registry.v2'));assert(app.includes('function studioImport()'));assert(app.includes('S.validateBundle(v)'));assert(app.includes('S.rolePages(studioPrefs.role)'));assert(app.includes('data-studio-preview'));
 assert(html.includes('./studio.css')&&html.includes('./studio.js'));assert(sw.includes("'./studio.css'")&&sw.includes("'./studio.js'"));
-console.log('Kasbi Studio: 14 packs, 3 families, 7 dock styles, 4 motion modes, 3 roles, safe JSON, PWA assets: PASS');
+console.log('Kasbi Studio: 15 packs, 3 families, 7 dock styles, 4 motion modes, 3 roles, safe JSON, PWA assets: PASS');

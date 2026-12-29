@@ -17,6 +17,7 @@ const themes=[
 ['clay','depth','Clay · خمیری','لبه‌های حجیم و پالت گرم','clay','orb','spring','creative','comfortable',['#f3eddf','#ead9c2','#8a4228']],
 ['tactile','depth','Tactile · مکانیکی','دکمه‌های برجسته و حس فشردن','tactile','lift','spring','operator','compact',['#ecebea','#c8c9cd','#384b72']],
 ['spatial','depth','Spatial · لایه‌ای','کارت‌های معلق و لایه‌های فضایی','glass','ripple','cinema','creative','comfortable',['#edf0fa','#c6d4f4','#4d4292']],
+['command','signature','Command · اتاق فرمان','سرمه‌ای، کهربایی و کنترل فشرده','glow','glass','spring','manager','compact',['#081421','#214260','#ffc268']],
 ['dark','signature','Dark · شب','زمینه تیره و تمرکز شبانه','auto','pill','quiet','manager','compact',['#111d1b','#2d443a','#8dc5a5']],
 ['aurora','signature','Aurora · شفق','شیشه تیره، نور فیروزه‌ای','glow','halo','spring','manager','comfortable',['#101c24','#143a43','#69e6cb']],
 ['retro','signature','Retro · استودیو','گرید، خطوط دقیق و رنگ کلاسیک','outline','line','quiet','creative','compact',['#e9ecdb','#cad0b9','#304e41']],
