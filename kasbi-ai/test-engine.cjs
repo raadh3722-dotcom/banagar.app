@@ -22,3 +22,18 @@ const app=fs.readFileSync(path.join(root,'app.js'),'utf8'),sw=fs.readFileSync(pa
 assert(app.includes("VERSION='"+version.version+"'"));assert(sw.includes("VERSION='"+version.version+"'"));
 for(const x of sw.matchAll(/'\.\/([^']+)'/g))assert(fs.existsSync(path.join(root,x[1])),x[1]);
 console.log('Kasbi engine, backup validation, credit, contrast, version and PWA assets: PASS');
+const emptyDash=E.dashboard(E.extendState(E.initial()));
+assert.deepEqual(emptyDash,{flows:0,active:0,completed:0,roles:0,assigned:0,unassigned:0,actions:0,openActions:0,allSteps:0,doneSteps:0,percent:0});
+s.roles[0].assignee='مسئول نمونه';s.flows[0].done=s.flows[0].steps.length;
+s.actions=[{id:'sample1',title:'پیگیری',owner:'',done:false,commentId:'comment1'},{id:'sample2',title:'تکمیل',owner:'مدیر',done:true,commentId:'comment2'}];
+const snapshot=E.dashboard(s);
+assert.equal(snapshot.assigned,1);assert.equal(snapshot.unassigned,s.roles.length-1);
+assert.equal(snapshot.active,s.flows.filter(f=>f.active&&f.done<f.steps.length).length);
+assert.equal(snapshot.completed,1);assert.equal(snapshot.openActions,1);
+assert.equal(snapshot.doneSteps,s.flows[0].steps.length);
+assert.equal(snapshot.percent,Math.round(snapshot.doneSteps/snapshot.allSteps*100));
+assert.equal(E.normalizeTone('0'),0);assert.equal(E.normalizeTone('100'),100);assert.equal(E.normalizeTone('300'),100);assert.equal(E.normalizeTone(-1),0);assert.equal(E.normalizeTone('bad'),78);
+assert(fs.readFileSync(path.join(root,'index.html'),'utf8').includes('./ink.css'));
+assert(sw.includes("'./ink.css'"));
+assert(app.includes("kasbi-ai.theme.v1")&&app.includes("kasbi-ai.workspace.v1"));
+console.log('Kasbi Ink dashboard calculations, tone bounds and PWA assets: PASS');
