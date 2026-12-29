@@ -1,0 +1,18 @@
+name: Kasbi AI independent checks
+on:
+  push:
+    paths: ['kasbi-ai/**', '.github/workflows/kasbi-ai-ci.yml']
+  pull_request:
+    paths: ['kasbi-ai/**', '.github/workflows/kasbi-ai-ci.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check kasbi-ai/app.js && node --check kasbi-ai/sw.js && node kasbi-ai/test-engine.cjs
