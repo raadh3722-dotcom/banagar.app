@@ -1,1 +1,24 @@
-const assert=require('node:assert/strict'),E=require('./engine.js');let s=E.initial();assert.equal(s.balance,50);assert(E.useCredit(s,5,'test'));assert.equal(s.balance,45);assert(!E.useCredit(s,50,'test'));assert(!E.charge(s,12));assert(E.charge(s,100));assert.equal(s.balance,145);assert.equal(E.roles('ساخت‌وساز و تولید','بیش از ۵۰ نفر').length,6);assert.equal(E.flows('فروش و بازرگانی',['0']).length,1);assert.equal(E.compare('1.10.0','1.2.0'),1);console.log('Engine checks passed');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+const root=fs.existsSync(path.join(__dirname,'dist','engine.js'))?path.join(__dirname,'dist'):__dirname;
+const E=require(path.join(root,'engine.js'));
+let s=E.initial();
+assert(E.validateState(s,{allowEmpty:true}));assert(!E.validateState(s));
+assert.equal(s.balance,50);assert(E.useCredit(s,5,'test'));assert.equal(s.balance,45);
+assert(!E.useCredit(s,50,'test'));assert(!E.useCredit(s,-1,'test'));assert(!E.charge(s,12));
+assert(E.charge(s,100));assert.equal(s.balance,145);assert(E.validateState(s,{allowEmpty:true}));
+assert.equal(E.roles('ساخت‌وساز و تولید','بیش از ۵۰ نفر').length,6);
+assert.equal(E.flows('فروش و بازرگانی',['0']).length,1);assert.equal(E.compare('1.10.0','1.2.0'),1);
+assert.equal(E.contrastText('#ffffff'),'#000000');assert.equal(E.contrastText('#000000'),'#ffffff');
+let business={name:'نمونه',industry:'خدمات حرفه‌ای',size:'۱ تا ۵ نفر',goal:'آزمون',primary:'#183c38',secondary:'#d4ecaa',symbol:'◆',logo:'',brandNotes:''};
+s.business=business;s.roles=E.roles(business.industry,business.size);s.flows=E.flows(business.industry);s=E.extendState(s);assert(E.validateState(s));
+for (const mutate of [x=>x.balance++,x=>x.flows[0].done=1.5,x=>x.flows[0].steps=[],x=>x.business.primary='url(malicious)',x=>x.comments=[{id:'xx',text:'a',target:'',audio:'javascript:alert(1)',date:new Date().toISOString()}],x=>x.roles[0].assignee=null,x=>x.plan='fake',x=>x.ledger[0].amount=999]){const bad=E.clone(s);mutate(bad);assert(!E.validateState(bad));}
+assert(E.safeImage('data:image/png;base64,abc='));assert(!E.safeImage('javascript:alert(1)'));
+assert(E.safeAudio('data:audio/webm;codecs=opus;base64,abc='));assert(!E.safeAudio('data:text/html;base64,abc='));
+const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'))),version=JSON.parse(fs.readFileSync(path.join(root,'version.json')));
+assert.equal(manifest.id,'./kasbi-ai-app-v1');assert.equal(version.appId,'kasbi.ai.web');
+for(const i of manifest.icons)assert(fs.existsSync(path.join(root,i.src)));
+const app=fs.readFileSync(path.join(root,'app.js'),'utf8'),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+assert(app.includes("VERSION='"+version.version+"'"));assert(sw.includes("VERSION='"+version.version+"'"));
+for(const x of sw.matchAll(/'\.\/([^']+)'/g))assert(fs.existsSync(path.join(root,x[1])),x[1]);
+console.log('Kasbi engine, backup validation, credit, contrast, version and PWA assets: PASS');

@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='1.0.0',PREFIX='kasbi-ai-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
+const VERSION='1.0.1',PREFIX='kasbi-ai-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
 const FILES=['./index.html','./style.css','./engine.js','./app.js','./icon.svg','./manifest.webmanifest','./version.json','./icon-192.png','./icon-512.png','./scene-0.webp','./scene-1.webp','./scene-2.webp','./scene-3.webp','./scene-4.webp','./scene-5.webp','./scene-6.webp','./scene-7.webp','./scene-8.webp'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(async c=>{await c.addAll(FILES.map(p=>new Request(new URL(p,self.registration.scope),{cache:'reload'})));if(!self.registration.active)await self.skipWaiting()})));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith(PREFIX)&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
