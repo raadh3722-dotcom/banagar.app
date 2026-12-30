@@ -17,6 +17,8 @@ const themes=[
 ['clay','depth','Clay · خمیری','لبه‌های حجیم و پالت گرم','clay','orb','spring','creative','comfortable',['#f3eddf','#ead9c2','#8a4228']],
 ['tactile','depth','Tactile · مکانیکی','دکمه‌های برجسته و حس فشردن','tactile','lift','spring','operator','compact',['#ecebea','#c8c9cd','#384b72']],
 ['spatial','depth','Spatial · لایه‌ای','کارت‌های معلق و لایه‌های فضایی','glass','ripple','cinema','creative','comfortable',['#edf0fa','#c6d4f4','#4d4292']],
+['vipnoir','signature','نوآر · بناگر','سرمه‌ای و مسی','glow','glass','spring','manager','compact',['#101b2a','#1d2d40','#ffac62']],
+['vipstudio','signature','استودیو · بناگر','سنگ روشن و نارنجی','outline','line','quiet','manager','compact',['#f5f1eb','#ffffff','#bd4717']],
 ['command','signature','Command · اتاق فرمان','سرمه‌ای، کهربایی و کنترل فشرده','glow','glass','spring','manager','compact',['#081421','#214260','#ffc268']],
 ['dark','signature','Dark · شب','زمینه تیره و تمرکز شبانه','auto','pill','quiet','manager','compact',['#111d1b','#2d443a','#8dc5a5']],
 ['aurora','signature','Aurora · شفق','شیشه تیره، نور فیروزه‌ای','glow','halo','spring','manager','comfortable',['#101c24','#143a43','#69e6cb']],

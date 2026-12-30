@@ -54,3 +54,9 @@
 .cmd-popup-scene{background:linear-gradient(90deg,color-mix(in srgb,var(--cmd-card) 30%,transparent),var(--cmd-card) 68%),var(--popup-art) center 45%/cover}
 @media(max-width:710px){html:has(.command-layout){scrollbar-width:none}.cmd-workspace{max-width:45%}}
 @media(max-width:710px){.cmd-grid .cmd-tile{height:64px;min-height:64px;max-height:64px}.cmd-grid .cmd-tile strong,.cmd-grid .cmd-tile small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline:1px}.cmd-grid .cmd-tile strong{font-size:.75rem}.cmd-grid .cmd-tile small{font-size:.62rem}.cmd-grid .cmd-tile .cmd-icon{flex-shrink:0}}
+@font-face{font-family:Vazir;src:url(/vazir.woff2)}body,button,input,textarea,select{font-family:Vazir,Tahoma,sans-serif!important}
+.hub-bar{display:flex;justify-content:center;align-items:center;gap:24px;padding:8px;background:#151923;color:#ff9958;position:relative;z-index:5}
+.hub-bar a,.hub-bar button{color:inherit;background:transparent;border:0;text-decoration:none;font-size:14px;padding:3px;min-height:0;cursor:pointer}
+
+.hub-bar{padding:6px;gap:clamp(10px,4vw,25px)}.hub-bar span{font-size:12px;color:#ddd}.hub-bar a,.hub-bar button{font-weight:600;white-space:nowrap}
+@media(max-width:360px){.hub-bar span{display:none}}

@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const E=require('./engine.js'),O=require('./operations.js');
 const legacy=E.initial(),a=O.ensure(E.extendState(legacy)),b=O.ensure(E.extendState(legacy));
 assert.equal(Object.hasOwn(legacy,'ops'),false);assert(O.validOps(a.ops));assert(O.validOps(b.ops));
-assert.equal(O.modules.length,18);assert.equal(new Set(O.modules.map(m=>m.id)).size,18);
+assert.equal(O.modules.length,37);assert.equal(new Set(O.modules.map(m=>m.id)).size,37);
 assert.equal(O.stateKey('kasbi-ai.workspace.v1','main'),'kasbi-ai.workspace.v1');
 assert.notEqual(O.stateKey('kasbi-ai.workspace.v1','main'),O.stateKey('kasbi-ai.workspace.v1','space-b'));
 assert.deepEqual(O.registry(null),{schema:1,ids:['main'],active:'main'});

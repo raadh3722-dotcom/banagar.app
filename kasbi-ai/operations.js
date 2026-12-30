@@ -20,6 +20,8 @@ const modules=[
  {id:'quality',name:'کنترل کیفیت و تحویل',group:'عملیات',icon:'check',noun:'بازرسی',title:'موضوع کنترل کیفیت',owner:'بازرس / مسئول',statuses:['در انتظار','در بررسی','تأیید','نیاز به اصلاح','تحویل']},
  {id:'meetings',name:'جلسات، ابلاغ و یادآوری',group:'مدیریت',icon:'calendar',noun:'جلسه / یادآوری',title:'موضوع جلسه',owner:'مسئول / مدعو',statuses:['برنامه‌ریزی','در جریان','انجام شد','لغو شد']},
 ];
+const perf=typeof module==='object'?require('./performance.js'):globalThis.KPerf;
+modules.push(...perf.modules)
 for(const m of modules)m.statuses.push('نیاز به بررسی');
 const byId=Object.fromEntries(modules.map(m=>[m.id,m]));
 const text=(v,n=1000)=>typeof v==='string'?v.trim().slice(0,n):typeof v==='number'&&Number.isFinite(v)?String(v).slice(0,n):'';
@@ -43,14 +45,14 @@ function days(key,mode){key=asDate(key)?key:today();const month=monthStart(key);
 function moveDate(key,mode,n){if(mode==='week')return addDays(key,n*7);let start=monthStart(key),target;if(n<0)target=monthStart(addDays(start,-1));else{target=start;do{target=addDays(target,1)}while(dateParts(target).month===dateParts(start).month)}return target}
 function dateLabel(key){const v=Object.fromEntries(dateFormat.formatToParts(asDate(key)||asDate(today())).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));return v.weekday+'، '+v.day+' '+v.month+' '+v.year}
 function monthLabel(key){const v=Object.fromEntries(dateFormat.formatToParts(asDate(key)||asDate(today())).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));return v.month+' '+v.year}
-function validRecord(r,module){return plain(r)&&idOK(r.id)&&typeof r.title==='string'&&!!r.title.trim()&&r.title.length<=240&&typeof r.owner==='string'&&r.owner.length<=240&&typeof r.notes==='string'&&r.notes.length<=3000&&typeof r.date==='string'&&validDate(r.date)&&typeof r.time==='string'&&(r.time===''||/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time))&&module.statuses.includes(r.status)&&amountOK(r.amount)&&typeof r.link==='string'&&r.link.length<=240&&typeof r.source==='string'&&r.source.length<=250;}
+function validRecord(r,module){return plain(r)&&(r.extra===undefined||plain(r.extra)&&Object.keys(r.extra).length<=80&&Object.entries(r.extra).every(([k,v])=>/^[a-zA-Z0-9_]{1,48}$/.test(k)&&typeof v==='string'&&v.length<=3000))&&idOK(r.id)&&typeof r.title==='string'&&!!r.title.trim()&&r.title.length<=240&&typeof r.owner==='string'&&r.owner.length<=240&&typeof r.notes==='string'&&r.notes.length<=3000&&typeof r.date==='string'&&validDate(r.date)&&typeof r.time==='string'&&(r.time===''||/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time))&&module.statuses.includes(r.status)&&amountOK(r.amount)&&typeof r.link==='string'&&r.link.length<=240&&typeof r.source==='string'&&r.source.length<=250;}
 function freshOps(){return {schema:1,disabled:[],records:{}}}
 function validOps(o){if(!plain(o)||o.schema!==1||!Array.isArray(o.disabled)||o.disabled.some(k=>!Object.hasOwn(byId,k))||new Set(o.disabled).size!==o.disabled.length||!plain(o.records))return false;return Object.keys(o.records).every(k=>Object.hasOwn(byId,k)&&Array.isArray(o.records[k])&&o.records[k].length<=10000&&o.records[k].every(r=>validRecord(r,byId[k]))&&new Set(o.records[k].map(r=>r.id)).size===o.records[k].length)}
 function linkAction(state,a){if(!a||!idOK(a.id))return;const list=state.ops.records.tasks||(state.ops.records.tasks=[]),source='kasbi:action:'+a.id,existing=list.find(r=>r.source===source);if(existing){existing.title=text(a.title,240)||existing.title;existing.owner=text(a.owner,240);existing.status=a.done?'انجام شد':existing.status==='انجام شد'?'باز':existing.status;return}const r={id:'action-'+a.id,title:text(a.title,240),owner:text(a.owner,240),notes:'',date:'',time:'',status:a.done?'انجام شد':'باز',amount:0,link:'',source};if(validRecord(r,byId.tasks)&&list.length<10000)list.push(r)}
 function ensure(state){if(state.ops===undefined){state.ops=freshOps();for(const a of state.actions||[])linkAction(state,a)}if(!validOps(state.ops))throw Error('ساختار ماژول‌ها نامعتبر است');return state}
 function rows(state,k){return state.ops?.records?.[k]||[]}
 function allRecords(state){return modules.filter(m=>!state.ops?.disabled?.includes(m.id)).flatMap(m=>rows(state,m.id).map(r=>({...r,module:m.id})))}
-const closed=r=>['انجام شد','لغو شد','تحویل','خاتمه','غیرفعال','از دست رفته','رد شده','بایگانی','پایان','برنده','تأیید'].includes(r.status);
+const closed=r=>['رفع شد','محقق شد','بسته‌شده','سرو/تحویل','ثبت‌نام قطعی','بسته‌بندی و ارسال','تسویه','انتشار','انجام شد','لغو شد','تحویل','خاتمه','غیرفعال','از دست رفته','رد شده','بایگانی','پایان','برنده','تأیید'].includes(r.status);
 function summary(state,key){let all=allRecords(state),dated=all.filter(r=>r.date===key),open=all.filter(r=>!closed(r));return {dated,open:open.length,total:all.length,overdue:open.filter(r=>r.date&&r.date<today()).length,done:dated.filter(closed).length}}
 // Allowlist based on Banagar 18.6.5 backup schema and owner-supplied v2 backup (field names only).
 const mapping={t:'tasks',p:'projects',c:'contacts',by:'contacts',pc:'contacts',f:'finance',l:'files',pr:'products',pf:'quotes',su:'suppliers',po:'orders',fl:'files',dw:'files',catPDFs:'files',ct:'contracts',mt:'meetings',circ:'files',cmp:'campaigns'};
@@ -74,9 +76,19 @@ function importPreview(p){if(!plain(p)||p.app!=='banagar'||![1,2].includes(p.v)|
  const raw=({f:x.a,pr:x.p,pf:x.tot,po:x.a})[field]??x.amount??x.amt??x.price??0;
  const am=typeof raw==='number'?Math.abs(raw):typeof raw==='string'&&/^\d+(?:\.\d+)?$/.test(raw)?Number(raw):0;
  const signature=JSON.stringify([title,owner,date,notes,am]),ref=first(x.id,['pf','po','l','ct','circ'].includes(field)?x.no:''),source='banagar:'+field+':'+(ref.slice(0,180)||slugHash(signature)), r={id:'bn-'+slugHash(source),title,owner,date,time:typeof x.tm==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.tm)?x.tm:'',notes,status:inferStatus(k,x),amount:amountOK(am)?am:0,link:first(x.project,x.pid,x.customerId,field==='t'?x.p:'').slice(0,240),source};
+ if(field==='t'&&r.link&&Array.isArray(p.data.p)){
+ const match=p.data.p.find(item=>item&&item.id&&String(item.id)===r.link)
+ if(match)r.extra={projectId:'bn-'+slugHash('banagar:p:'+r.link.slice(0,180))}
+ }
  if(!validRecord(r,mod))continue;const list=records[k]||(records[k]=[]);if(!list.some(a=>a.source===source||a.id===r.id))list.push(r);
  }}
- for(const [k,v] of Object.entries(p.data)){if(Array.isArray(v)&&v.length&&!Object.hasOwn(mapping,k))skipped.push({key:k,count:v.length})}
+ for(const x of perf.migrate(p.data)){
+ const k=x.k,title=text(x.title,240),owner=text(x.owner,240),extra=Object.fromEntries(Object.entries(x.extra).map(([k,v])=>[k,text(v,3000)])),notes=text(x.note,3000)
+ const source='banagar:'+k+':'+(text(x.ref,180)||slugHash(JSON.stringify([title,owner,extra,notes])))
+ const r={id:'bn-'+slugHash(source),source,title,owner,notes,date:parseDate(x.due),time:'',link:'',amount:amountOK(x.amount)?x.amount:0,status:byId[k].statuses.includes(x.status)?x.status:byId[k].statuses[0],extra}
+ if(validRecord(r,byId[k])){const a=records[k]||(records[k]=[]);if(!a.some(t=>t.id===r.id))a.push(r)}
+ }
+ for(const [k,v] of Object.entries(p.data)){if(k==='sop')continue;if(Array.isArray(v)&&v.length&&!Object.hasOwn(mapping,k))skipped.push({key:k,count:v.length})}
  return {records,skipped,attachments:!!p.idb||Array.isArray(p.entries)}
 }
 function applyImport(state,preview,selected){ensure(state);let count=0;for(const k of selected){if(!Object.hasOwn(byId,k))continue;const list=state.ops.records[k]||(state.ops.records[k]=[]);for(const r of preview.records[k]||[]){if(validRecord(r,byId[k])&&!list.some(a=>a.id===r.id||a.source===r.source)&&list.length<10000){list.push({...r});count++}}}return count}

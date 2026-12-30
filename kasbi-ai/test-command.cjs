@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=fs.existsSync(path.join(__dirname,'dist','command.js'))?path.join(__dirname,'dist'):__dirname;
 const E=require(path.join(root,'engine.js')),O=require(path.join(root,'operations.js')),C=require(path.join(root,'command.js'));
 const empty=O.ensure(E.initial()),d=O.today(),p=C.derive(empty,O,E,d);
-assert.equal(p.net,0);assert.equal(p.projectCount,0);assert.equal(p.projectOpen,0);assert.equal(p.taskOpen,0);assert.equal(p.trend.length,7);assert.equal(p.activePlugins,18);
+assert.equal(p.net,0);assert.equal(p.projectCount,0);assert.equal(p.projectOpen,0);assert.equal(p.taskOpen,0);assert.equal(p.trend.length,7);assert.equal(p.activePlugins,37);
 assert.equal(C.tiles.length,26);assert.equal(new Set(C.tiles.map(t=>t.id)).size,26);
 for(const t of C.tiles)if(t.kind==='module')assert(O.byId[t.target],t.target);
 const row=(id,status,amount=0,date=d)=>({id,title:'نمونه '+id,owner:'',notes:'',date,time:'',status,amount,link:'',source:''});
