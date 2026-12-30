@@ -1,6 +1,7 @@
 'use strict';
-const VERSION='18.6.5',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
+const VERSION='18.6.6',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
 const FILES={
+  "Banagar-Grok-Token.ps1": "091f7e6ccdd65bcf58913d5db543e103745f7f40ce42bd424d3c6e451cbfa688",
   "amir-bridge.html": "70440d7bae13dc52374944a07a6159fc54f5f76725694b0ef7b5e41101c4a8e7",
   "amir-bridge.js": "facbecd24aa0f58ac743602520c5727572cc3eaa5c4d789958e21ed24eeb8200",
   "amir-check.html": "34a2069687aae593527d9f6ebc32fe0c19feb5f4e06c71608685b3742ba1e723",
@@ -8,8 +9,10 @@ const FILES={
   "amir-model-import.html": "83c922d9ad71248236dd268d02a4143108c1d498ad51f9d4f0bcf028c531a3ff",
   "banagar-migration.js": "954f769ba8281397fe8b979fca6e5c092fd479ab51c2b6eb4926beec7c35ef49",
   "bn-backup17.js": "c157d310f34b85183915d2104ac218b4b107d823cc2ce558ea434327630b1944",
-  "bn-business185.js": "23adfb87ae5b3617c697b99a58bc9b80d84a2c95d19c6573f0b4a2978f28035c",
+  "bn-business185.js": "abb12408c0ccdda911158b08ea665c841e88d5d7a9f68cf4b1f4546a6a1ea2e6",
   "bn-command-center30.js": "f17d27bea66a25450d3f3e76ae60773e6fc8963e688a86cb1325849fdba08ef1",
+  "bn-grok-pcm.js": "b6c7f83663a485f6450688f272be3045dd498c8243180dabfcac4f70b6216fa7",
+  "bn-grok.js": "6420b98efe88b522f306663d38372de7872dd71e65cdeb3c8bf1b56af53bbaa5",
   "bn-home32.js": "a35b1e38ee1f7b58450885ab4afab3e1ca851572145cdcf1fee415f0d32f867a",
   "bn-menu33.js": "df6f26b4b4dd3ad730d631764024a763988a21ba8a8cbf29f9e59d019e2b437f",
   "bn-office186.js": "d6841930f99c1a8fb695766e2edc2355427d628afda3286c78ee7942e6b82507",
@@ -42,8 +45,8 @@ const FILES={
   "icon-512.png": "1b93db6eceaf2d73bbf9075f9ab6f584fc762e1f3819cc8283968ddbf606fbd4",
   "icon.svg": "acce5a0a58a289402bbe35c38f8ba512c3fd47d016d31886ba7627e42a9bc7b9",
   "ideas.html": "393df01855c568220c30cb2410ce398d1e3477d27bafe589b464d1f10732ffba",
-  "index.html": "62906c015e4df8f8abbe0e575fbe89b93fe8c090f97316b597e095c30c71b488",
-  "install.html": "bb035839c5c12bfe300b1db6264066ebb7d8c26fb6604b08dddff26770b7c4a8",
+  "index.html": "ae47933a8a86d9b0cd0d8d7e296dea4ff229bb13cde6cead22251f4d6c8f5315",
+  "install.html": "0d095c991500154de8a4bb6a37cb7e1442633117d24273f5ad0f4c970ec4b04b",
   "local-assistant.html": "1cd993dbf0ef0028fde3473c8100870c7dcab86b1d06ec50f8637f170d61cc66",
   "local-tts.js": "baf909d83d8618375ae06600247023932f48dc6e52a867e424990f968a5fc5cb",
   "local-voice-test.html": "b3c01ac6cac4e9f71bc7c03fa5853406ca87240e790b8679285eb7aa4b39b53b",
