@@ -173,7 +173,7 @@ if(!app.requestSingleInstanceLock())app.quit();else{
   // Desktop data remains offline; explicitly opened public links leave this isolated renderer.
   session.defaultSession.webRequest.onBeforeRequest((d,cb)=>cb({cancel:!validURL(d.url)&&!d.url.startsWith('blob:https://app.banagar.invalid/')&&!d.url.startsWith('data:')}));
   session.defaultSession.setPermissionCheckHandler((wc,permission,origin,detail)=>wc===win?.webContents&&permission==='media'&&indexURL(detail?.requestingUrl||wc.getURL())&&detail?.mediaType==='audio');
-  session.defaultSession.setPermissionRequestHandler((wc,permission,cb,detail)=>{if(wc!==win?.webContents||permission!=='media'||!indexURL(detail.requestingUrl||wc.getURL())||!Array.isArray(detail.mediaTypes)||detail.mediaTypes.some(t=>t!=='audio'))return cb(false);confirm('اجازه ضبط میکروفون برای فرمان فارسی؟','ضبط فقط به پردازشگر محلی هادی فرستاده می‌شود.').then(cb,()=>cb(false))});
+  session.defaultSession.setPermissionRequestHandler((wc,permission,cb,detail)=>{if(wc!==win?.webContents||permission!=='media'||!indexURL(detail.requestingUrl||wc.getURL())||!Array.isArray(detail.mediaTypes)||detail.mediaTypes.some(t=>t!=='audio'))return cb(false);confirm('اجازه ضبط میکروفون برای فرمان فارسی؟','در حالت محلی، صدا به هادی می‌رسد؛ در حالت Grok با اجازه جداگانه شما به سرویس آنلاین xAI ارسال می‌شود.').then(cb,()=>cb(false))});
   session.defaultSession.on('will-download',(event,item,wc)=>{if(wc!==win?.webContents||!item.getURL().startsWith('blob:https://app.banagar.invalid/')){event.preventDefault();return}item.setSaveDialogOptions({defaultPath:p.join(app.getPath('downloads'),p.basename(item.getFilename()))})});
   registerHandlers();create();
  });
